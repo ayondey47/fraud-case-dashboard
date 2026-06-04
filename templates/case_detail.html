@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ case.case_number }} — Fraud Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2><code>{{ case.case_number }}</code> — {{ case.title }}</h2>
+        <span class="badge badge-{{ case.priority }} me-1">{{ case.priority }}</span>
+        <span class="badge status-{{ case.status.replace(' ', '-') }}">{{ case.status }}</span>
+    </div>
+    <a href="/cases" class="btn btn-outline-secondary btn-sm">← Back</a>
+</div>
+
+<div class="row g-3">
+    <!-- Case Details -->
+    <div class="col-md-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">Case Details</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Type</dt><dd class="col-sm-7">{{ case.fraud_type }}</dd>
+                    <dt class="col-sm-5">Assigned To</dt><dd class="col-sm-7">{{ case.assigned_to or "—" }}</dd>
+                    <dt class="col-sm-5">Customer ID</dt><dd class="col-sm-7"><code>{{ case.customer_id or "—" }}</code></dd>
+                    <dt class="col-sm-5">Account</dt><dd class="col-sm-7"><code>{{ case.account_number or "—" }}</code></dd>
+                    <dt class="col-sm-5">Amount</dt><dd class="col-sm-7 fw-bold">${{ "{:,.2f}".format(case.amount_involved) }}</dd>
+                    <dt class="col-sm-5">Opened</dt><dd class="col-sm-7">{{ case.opened_at[:16].replace("T"," ") }}</dd>
+                    <dt class="col-sm-5">Last Updated</dt><dd class="col-sm-7">{{ case.updated_at[:16].replace("T"," ") }}</dd>
+                    {% if case.closed_at %}
+                    <dt class="col-sm-5">Closed</dt><dd class="col-sm-7">{{ case.closed_at[:16].replace("T"," ") }}</dd>
+                    {% endif %}
+                </dl>
+                {% if case.description %}
+                <hr>
+                <p class="mb-0 text-muted">{{ case.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-bold">Update Status</div>
+            <div class="card-body">
+                <form method="POST" action="/cases/{{ case.id }}/status" class="row g-2">
+                    <div class="col-md-5">
+                        <select name="status" class="form-select">
+                            {% for s in statuses %}
+                            <option value="{{ s }}" {% if case.status == s %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" name="analyst" class="form-control" placeholder="Your name">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add Note -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-bold">Add Note</div>
+            <div class="card-body">
+                <form method="POST" action="/cases/{{ case.id }}/notes" class="row g-2">
+                    <div class="col-12">
+                        <input type="text" name="analyst" class="form-control mb-2" placeholder="Your name *">
+                        <textarea name="content" class="form-control mb-2" rows="3" placeholder="Investigation notes..."></textarea>
+                        <button type="submit" class="btn btn-success">Add Note</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Danger zone -->
+        <div class="card border-danger shadow-sm">
+            <div class="card-header text-danger fw-bold">Danger Zone</div>
+            <div class="card-body">
+                <form method="POST" action="/cases/{{ case.id }}/delete"
+                      onsubmit="return confirm('Delete this case permanently?')">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete Case</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notes & History -->
+<div class="row g-3 mt-2">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Investigation Notes ({{ notes|length }})</div>
+            <div class="card-body">
+                {% if notes %}
+                {% for note in notes %}
+                <div class="border-bottom pb-2 mb-2">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ note.analyst }}</strong>
+                        <small class="text-muted">{{ note.created_at[:16].replace("T"," ") }}</small>
+                    </div>
+                    <p class="mb-0 text-muted">{{ note.content }}</p>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted mb-0">No notes yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Status History</div>
+            <div class="card-body">
+                {% if history %}
+                {% for h in history %}
+                <div class="d-flex gap-2 mb-2 small">
+                    <span class="text-muted">{{ h.changed_at[:10] }}</span>
+                    <span>{{ h.old_value or "—" }} → <strong>{{ h.new_value }}</strong></span>
+                    <span class="text-muted">({{ h.changed_by }})</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted mb-0 small">No history.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

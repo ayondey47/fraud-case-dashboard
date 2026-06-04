@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Fraud Case Dashboard{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background: #f8f9fa; }
+        .sidebar { min-height: 100vh; background: #1a2744; }
+        .sidebar .nav-link { color: #adb5bd; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background: rgba(255,255,255,0.1); border-radius: 6px; }
+        .sidebar-brand { color: #fff; font-size: 1.1rem; font-weight: 700; }
+        .badge-Critical { background: #dc3545; }
+        .badge-High { background: #fd7e14; }
+        .badge-Medium { background: #ffc107; color: #000; }
+        .badge-Low { background: #198754; }
+        .status-Open { background: #0d6efd; }
+        .status-Under-Investigation { background: #6f42c1; }
+        .status-Pending-Review { background: #0dcaf0; color: #000; }
+        .status-Closed-Fraud { background: #dc3545; }
+        .status-Closed-No-Fraud { background: #198754; }
+        .status-Escalated { background: #fd7e14; }
+        .kpi-card { border-left: 4px solid; border-radius: 8px; }
+        .kpi-card.danger { border-color: #dc3545; }
+        .kpi-card.warning { border-color: #ffc107; }
+        .kpi-card.info { border-color: #0dcaf0; }
+        .kpi-card.success { border-color: #198754; }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-2 d-none d-md-block sidebar py-3 px-2">
+            <div class="sidebar-brand mb-4 px-2"><i class="bi bi-shield-exclamation me-2"></i>Fraud Cases</div>
+            <ul class="nav flex-column gap-1">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/cases' in request.path %}active{% endif %}" href="/cases">
+                        <i class="bi bi-folder2-open me-2"></i>All Cases
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/cases/new">
+                        <i class="bi bi-plus-circle me-2"></i>New Case
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <main class="col-md-10 ms-sm-auto px-4 py-3">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

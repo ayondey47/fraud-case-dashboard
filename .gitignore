@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+data/cases.db
+*.egg-info/
+.env
+instance/

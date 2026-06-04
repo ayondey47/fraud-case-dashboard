@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}All Cases — Fraud Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-folder2-open me-2"></i>All Cases</h2>
+    <a href="/cases/new" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>New Case</a>
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <input type="text" name="q" class="form-control" placeholder="Search..." value="{{ query }}">
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for s in statuses %}
+                    <option value="{{ s }}" {% if current_status == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="priority" class="form-select">
+                    <option value="">All Priorities</option>
+                    {% for p in priorities %}
+                    <option value="{{ p }}" {% if current_priority == p %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="fraud_type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for t in fraud_types %}
+                    <option value="{{ t }}" {% if current_type == t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <p class="px-3 pt-2 text-muted small">{{ cases|length }} cases found</p>
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Case #</th><th>Title</th><th>Type</th>
+                    <th>Priority</th><th>Status</th><th>Assigned To</th>
+                    <th>Amount</th><th>Opened</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for case in cases %}
+            <tr>
+                <td><code>{{ case.case_number }}</code></td>
+                <td>{{ case.title }}</td>
+                <td><span class="badge bg-secondary">{{ case.fraud_type }}</span></td>
+                <td><span class="badge badge-{{ case.priority }}">{{ case.priority }}</span></td>
+                <td><span class="badge status-{{ case.status.replace(' ', '-') }}">{{ case.status }}</span></td>
+                <td>{{ case.assigned_to or "—" }}</td>
+                <td>${{ "{:,.0f}".format(case.amount_involved) }}</td>
+                <td>{{ case.opened_at[:10] }}</td>
+                <td><a href="/cases/{{ case.id }}" class="btn btn-sm btn-outline-secondary">View</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center text-muted py-4">No cases found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
